@@ -12,17 +12,21 @@ Game::Game(GameSetup setup)
 // player ids are 1-indexed
 Player &Game::player(PlayerId id) { return players.at(id.value - 1); }
 
-bool Game::handleBattle(Piece &opponent, Piece &challenger) {
-  opponent.revealTo(challenger.owner);
-  challenger.revealTo(opponent.owner);
+void Game::download(PieceId pieceId, PlayerId recipient) {
+  player(recipient).recordDownload(board.removeFromBoard(pieceId, recipient));
+}
 
-  if (opponent.strength > challenger.strength) {
+bool Game::handleBattle(Piece &opponent, Piece &challenger) {
+  opponent.revealTo(challenger.getOwner());
+  challenger.revealTo(opponent.getOwner());
+
+  if (opponent.getStrength() > challenger.getStrength()) {
     // Opponent wins
-    board.download(challenger.id, player(opponent.owner));
+    download(challenger.getId(), opponent.getOwner());
     return false;
   } else {
     // You win (you're stronger or tie)
-    board.download(opponent.id, player(challenger.owner));
+    download(opponent.getId(), challenger.getOwner());
     return true;
   }
 }
@@ -39,7 +43,7 @@ bool Game::move(PieceId pieceId, Direction dir) {
   auto pos = optionalpos.value();
   auto &piece = board.getPiece(pieceId);
 
-  if (piece.owner != currentPlayer)
+  if (piece.getOwner() != currentPlayer)
     return false;
 
   Move step{dir};
@@ -51,10 +55,10 @@ bool Game::move(PieceId pieceId, Direction dir) {
   bool offTop = next.row < 0;
   bool offBottom = next.row >= Board::height;
   if (offTop || offBottom) {
-    bool opponentsEdge = piece.owner == PlayerId{1} ? offBottom : offTop;
+    bool opponentsEdge = piece.getOwner() == PlayerId{1} ? offBottom : offTop;
     if (!opponentsEdge)
       return false;
-    board.download(piece.id, player(piece.owner));
+    download(piece.getId(), piece.getOwner());
     endTurn();
     return true;
   }
@@ -66,7 +70,8 @@ bool Game::move(PieceId pieceId, Direction dir) {
 
   // Both pieces of the same player
   if (nextsquare.occupant.has_value() &&
-      board.getPiece(nextsquare.occupant.value()).owner == piece.owner)
+      board.getPiece(nextsquare.occupant.value()).getOwner() ==
+          piece.getOwner())
     return false;
 
   enter(piece, next);
@@ -81,7 +86,7 @@ void Game::enter(Piece &piece, Position next) {
   if (nextsquare.effect) {
     if (auto enterResult = nextsquare.effect->onEnter(piece);
         enterResult.has_value()) {
-      board.download(piece.id, player(enterResult.value()));
+      download(piece.getId(), enterResult.value());
       return; // Nothing can happen after if something is downloaded
     }
   }
@@ -93,7 +98,7 @@ void Game::enter(Piece &piece, Position next) {
       return;
   }
 
-  board.relocate(piece.id, next);
+  board.relocate(piece.getId(), next);
 }
 
 void Game::endTurn() {
@@ -105,21 +110,18 @@ void Game::endTurn() {
 
 void Game::checkWin() {
   for (auto &p : players) {
-    if (p.downloadedData >= 4) {
-      winner = p.id;
+    if (p.getDownloadedData() >= 4) {
+      winner = p.getId();
       return;
     }
-    if (p.downloadedViruses >= 4) {
-      p.defeated = true;
-    }
   }
-  auto pred = [](const Player &p) { return !p.defeated; };
+  auto pred = [](const Player &p) { return p.getDownloadedViruses() < 4; };
 
   auto it = std::ranges::find_if(players, pred);
 
   if (it != players.end() && std::ranges::find_if(std::next(it), players.end(),
                                                   pred) == players.end()) {
-    winner = it->id;
+    winner = it->getId();
   }
 }
 

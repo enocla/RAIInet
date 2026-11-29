@@ -3,7 +3,6 @@ export module board;
 import <vector>;
 import <optional>;
 import piece;
-import player;
 import square;
 export import target;
 
@@ -26,8 +25,8 @@ public:
   std::optional<Position> findPiece(PieceId pieceId) const;
   Piece &getPiece(PieceId pieceId);
 
-  // only way to download a link
-  void download(PieceId pieceId, Player &recipient);
+  // only way to take a link off the board, returns its type
+  PieceType removeFromBoard(PieceId pieceId, PlayerId recipient);
   void relocate(PieceId pieceId, Position to);
 
 private:

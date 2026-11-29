@@ -8,7 +8,6 @@ import player;
 import piece;
 import board;
 import ability;
-import command;
 
 export struct GameSetup {
   std::vector<Piece> links1, links2;
@@ -43,14 +42,13 @@ public:
   // returns true if the card was played (was valid)
   bool useAbility(int, Target);
 
-  void handleCommand(Command);
-
   // should be called after every ability and move
   void checkWin();
 
   bool isOver() const;
 
 private:
+  void download(PieceId pieceId, PlayerId recipient);
   bool handleBattle(Piece &opponent, Piece &challenger);
   void enter(Piece &piece, Position next);
   void endTurn();

@@ -15,8 +15,16 @@ void CommandInterpreter::run(std::istream &in) {
         if (!file)
           throw std::invalid_argument{"can't open " + command.filename};
         run(file);
-      } else {
-        game.handleCommand(command);
+      } else if (command.type == CommandType::Board) {
+        game.notifyObservers();
+      } else if (command.type == CommandType::Abilities) {
+        game.notifyObservers(Event::ShowAbilities);
+      } else if (command.type == CommandType::Move) {
+        if (!game.move(command.piece, command.direction))
+          throw std::invalid_argument{"illegal move"};
+      } else if (command.type == CommandType::Ability) {
+        if (!game.useAbility(command.abilityId, command.target))
+          throw std::invalid_argument{"can't use that ability"};
       }
     } catch (std::invalid_argument &e) {
       std::cerr << e.what() << '\n';

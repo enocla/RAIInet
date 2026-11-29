@@ -30,12 +30,12 @@ Board::Board(std::vector<Piece> link1, std::vector<Piece> link2) {
   addServers();
 
   for (int i = 0; i < link1.size(); i++) {
-    at(Position{starting_heights_p1[i], i}).occupant = link1.at(i).id;
+    at(Position{starting_heights_p1[i], i}).occupant = link1.at(i).getId();
     pieces.push_back(std::move(link1.at(i)));
   }
 
   for (int i = 0; i < link2.size(); i++) {
-    at(Position{starting_heights_p2[i], i}).occupant = link2.at(i).id;
+    at(Position{starting_heights_p2[i], i}).occupant = link2.at(i).getId();
     pieces.push_back(std::move(link2.at(i)));
   }
 }
@@ -62,35 +62,29 @@ std::optional<Position> Board::findPiece(PieceId pieceId) const {
 
 Piece &Board::getPiece(PieceId pieceId) {
   for (auto &piece : pieces) {
-    if (piece.id == pieceId) {
+    if (piece.getId() == pieceId) {
       return piece;
     }
   }
   throw std::out_of_range{"invalid piece id"};
 }
 
-void Board::download(PieceId pieceId, Player &recipient) {
+PieceType Board::removeFromBoard(PieceId pieceId, PlayerId recipient) {
   auto pos = findPiece(pieceId);
-  if (pos.has_value()) {
-    auto &piece = getPiece(pieceId);
-
-    at(pos.value()).occupant.reset();
-    piece.revealTo(recipient.id);
-
-    if (piece.type == PieceType::Data) {
-      recipient.downloadedData++;
-    } else {
-      recipient.downloadedViruses++;
-    }
-  } else {
-    throw std::logic_error{"downloading a link that isn't on the board"};
+  if (!pos.has_value()) {
+    throw std::logic_error{"removing a link that isn't on the board"};
   }
+  auto &piece = getPiece(pieceId);
+  at(pos.value()).occupant.reset();
+  piece.revealTo(recipient);
+  return piece.getType();
 }
 
 void Board::relocate(PieceId pieceId, Position to) {
   auto from = findPiece(pieceId);
   if (!from.has_value() || at(to).occupant.has_value()) {
-    throw std::logic_error{"relocating to an occupied square or from off the board"};
+    throw std::logic_error{
+        "relocating to an occupied square or from off the board"};
   }
   at(from.value()).occupant.reset();
   at(to).occupant = pieceId;

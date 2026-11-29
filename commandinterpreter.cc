@@ -4,6 +4,7 @@ import <iostream>;
 import <string>;
 import command;
 import game;
+import observer;
 
 export class CommandInterpreter {
   Game &game;

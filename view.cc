@@ -12,6 +12,7 @@ protected:
 
 public:
   explicit View(Game &game, std::optional<PlayerId> viewpoint = std::nullopt);
-  void notify() override;
+  void notify(Event e) override;
   virtual void render() = 0;
+  virtual void showAbilities() {}
 };

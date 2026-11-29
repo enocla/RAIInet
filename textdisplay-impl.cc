@@ -14,20 +14,24 @@ const int LINKS_PER_LINE = 4;
 void TextDisplay::printPlayer(PlayerId player, PlayerId viewer) const {
   std::cout << "Player " << player.value << ":\n";
   const Player &p = game.player(player);
-  std::cout << "Downloaded: " << p.downloadedData << "D, " << p.downloadedViruses << "V\n";
-  std::cout << "Abilities: " << 0 << '\n';  // TODO count # of unused abilities
+  std::cout << "Downloaded: " << p.getDownloadedData() << "D, "
+            << p.getDownloadedViruses() << "V\n";
+  std::cout << "Abilities: " << 0 << '\n'; // TODO count # of unused abilities
   // link lines
   for (int i = 0; i < LINKS_PER_PLAYER; ++i) {
-    if (i % LINKS_PER_LINE != 0) std::cout << ' ';  // space btw entries except for line start/end
+    if (i % LINKS_PER_LINE != 0)
+      std::cout << ' '; // space btw entries except for line start/end
     int linkId = (player.value - 1) * LINKS_PER_PLAYER + i;
     const Piece &piece = game.board.getPiece(PieceId{linkId});
     std::cout << piece.symbol() << ": ";
     if (piece.isVisibleTo(viewer)) {
-        std::cout << (piece.type == PieceType::Data ? 'D' : 'V') << piece.strength;
+      std::cout << (piece.getType() == PieceType::Data ? 'D' : 'V')
+                << piece.getStrength();
     } else {
-        std::cout << '?';
+      std::cout << '?';
     }
-    if (i % LINKS_PER_LINE == LINKS_PER_LINE - 1) std::cout << '\n';  // newline after 4th and 8th link
+    if (i % LINKS_PER_LINE == LINKS_PER_LINE - 1)
+      std::cout << '\n'; // newline after 4th and 8th link
   }
 }
 
@@ -42,18 +46,18 @@ void TextDisplay::printBoard() const {
         const Piece &piece = game.board.getPiece(*square.occupant);
         std::cout << piece.symbol();
       } else if (square.effect) {
-          DisplayEffectInfo info = square.effect->getDisplayInfo();
-          switch (info.kind) {
-          case DisplayEffectKind::ServerPort:
-            std::cout << 'S';
-            break;
-          case DisplayEffectKind::Firewall:
-            std::cout << (info.owner == PlayerId{1} ? 'm' : 'w');
-            break;
-          case DisplayEffectKind::Blockade:
-            std::cout << '_';  // decided to use underscore fn (can change later)
-            break;
-          }
+        DisplayEffectInfo info = square.effect->getDisplayInfo();
+        switch (info.kind) {
+        case DisplayEffectKind::ServerPort:
+          std::cout << 'S';
+          break;
+        case DisplayEffectKind::Firewall:
+          std::cout << (info.owner == PlayerId{1} ? 'm' : 'w');
+          break;
+        case DisplayEffectKind::Blockade:
+          std::cout << '_'; // decided to use underscore fn (can change later)
+          break;
+        }
       } else {
         std::cout << '.';
       }
@@ -63,7 +67,8 @@ void TextDisplay::printBoard() const {
   std::cout << BOARD_BORDER << '\n';
 }
 
-TextDisplay::TextDisplay(Game &game, std::optional<PlayerId> viewpoint) : View{game, viewpoint} {}
+TextDisplay::TextDisplay(Game &game, std::optional<PlayerId> viewpoint)
+    : View{game, viewpoint} {}
 
 void TextDisplay::render() {
   // viewer is current player if viewpoint is empty

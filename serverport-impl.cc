@@ -3,7 +3,7 @@ module serverport;
 ServerPort::ServerPort(PlayerId owner) : owner{owner} {}
 
 bool ServerPort::blocking(const Piece &entering) const {
-  if (entering.owner == owner) {
+  if (entering.getOwner() == owner) {
     return true;
   }
   return false;
