@@ -8,11 +8,14 @@ import player;
 import target;
 
 export class Ability {
+  bool used = false;
 public:
   PlayerId owner;
   explicit Ability(PlayerId owner);
   virtual ~Ability() = default;
   virtual bool use(Board &, Player &user, const Target &) = 0;
+  bool isUsed() const;
+  void markUsed();  // needs to be called by Game::useAbility after use() succeeds
 };
 
 export std::unique_ptr<Ability> makeAbility(char letter, PlayerId owner);

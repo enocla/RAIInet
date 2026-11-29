@@ -5,6 +5,9 @@ import <stdexcept>;
 
 Ability::Ability(PlayerId owner) : owner{owner} {}
 
+bool isUsed() const { return used; }
+void markUsed() { used = true; }
+
 LinkBoost::LinkBoost(PlayerId owner) : Ability{owner} {}
 FirewallAbility::FirewallAbility(PlayerId owner) : Ability{owner} {}
 DownloadAbility::DownloadAbility(PlayerId owner) : Ability{owner} {}

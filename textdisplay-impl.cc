@@ -7,6 +7,7 @@ import square;
 import piece;
 import squareeffect;
 import player;
+import ability;
 
 const std::string BOARD_BORDER = "========";
 const int LINKS_PER_LINE = 4;
@@ -16,7 +17,11 @@ void TextDisplay::printPlayer(PlayerId player, PlayerId viewer) const {
   const Player &p = game.player(player);
   std::cout << "Downloaded: " << p.getDownloadedData() << "D, "
             << p.getDownloadedViruses() << "V\n";
-  std::cout << "Abilities: " << 0 << '\n'; // TODO count # of unused abilities
+  int abilitiesLeft = 0;
+  for (const auto &card : game.abilities) {
+    if (card->owner == player && !card->isUsed()) ++abilitiesLeft;
+  }
+  std::cout << "Abilities: " << abilitiesLeft << '\n';
   // link lines
   for (int i = 0; i < LINKS_PER_PLAYER; ++i) {
     if (i % LINKS_PER_LINE != 0)
@@ -76,4 +81,8 @@ void TextDisplay::render() {
   printPlayer(PlayerId{1}, viewer);
   printBoard();
   printPlayer(PlayerId{2}, viewer);
+}
+
+void TextDisplay::showAbilities {
+  // TODO: list the viewer's cards with their numbers and used/unused
 }
