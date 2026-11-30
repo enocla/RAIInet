@@ -1,6 +1,8 @@
 module commandinterpreter;
 import <fstream>;
 import <stdexcept>;
+import <sstream>;
+import piece;
 
 CommandInterpreter::CommandInterpreter(Game &game) : game{game} {}
 
@@ -30,4 +32,85 @@ void CommandInterpreter::run(std::istream &in) {
       std::cerr << e.what() << '\n';
     }
   }
+}
+
+// read the next whitespace-separated word (or throw if missing)
+std::string nextWord(std::istringstream &iss, const std::string &what) {
+  std::string word;
+  if (!(iss >> word)) throw std::invalid_argument{"missing " + what};
+  return word;
+}
+
+// return corresponding pieceId of link (a-h: 0-7, A-H: 8-15) or throw on an invalid argument
+PieceId linkFromWord(const std::string &word) {
+  if (word.size() == 1) {
+    char c = word[0];
+    if (c >= 'a' && c < 'a' + LINKS_PER_PLAYER) return PieceId{c - 'a'};
+    if (c >= 'A' && c < 'A' + LINKS_PER_PLAYER) return PieceId{LINKS_PER_PLAYER + (c - 'A')};
+  }
+  throw std::invalid_argument{"no such link: " + word};
+}
+
+// return direction of move or throw on an invalid argument
+Direction directionFromWord(const std::string &word) {
+  if (word == "up") return Direction::Up;
+  if (word == "down") return Direction::Down;
+  if (word == "left") return Direction::Left;
+  if (word == "right") return Direction::Right;
+  throw std::invalid_argument{"unknown direction: " + word};
+}
+
+// Word->integer conversion ("3" -> 3)
+int toInt(const std::string &word) {
+  std::istringstream num{word};
+  int n;
+  char leftover;
+  if (!(num >> n) || (num >> leftover)) {  // throw "x", "3x", etc...
+    throw std::invalid_argument{"not a number: " + word};
+  }
+  return n;
+}
+
+// throws anything left on line after a complete command
+void rejectExtra(std::istringstream &iss) {
+  std::string extra;
+  if (iss >> extra) throw std::invalid_argument{"unexpected '" + extra + "'"};
+}
+
+Command CommandInterpreter::parse(std::string line) {
+  Command command{};
+  std::istringstream iss{line};
+  std::string word = nextWord(iss, "command");
+
+  if (word == "move") {  // move <link> <up|down|left|right>
+    command.type = CommandType::Move;
+    command.piece = linkFromWord(nextWord(iss, "link"));
+    command.direction = directionFromWord(nextWord(iss, "direction"));
+  } else if (word == "abilities") {
+    command.type = CommandType::Abilities;
+  } else if (word == "ability") {  // ability <N> <link> | ability <N> <row> <col>
+    command.type = CommandType::Ability;
+    command.abilityId = toInt(nextWord(iss, "ability number"));
+    std::string second = nextWord(iss, "target");
+    if (second.size() == 1 && !(second[0] >= '0' && second[0] <= '9')) {
+      // a link
+      command.target = Target{linkFromWord(second)};
+    } else {
+      // a square
+      int row = toInt(second);
+      int col = toInt(nextWord(iss, "column"));
+      command.target = Target{Position{row, col}};
+    }
+  } else if (word == "board") {
+    command.type = CommandType::Board;
+  } else if (word == "sequence") {  // sequence <file>
+    command.type = CommandType::Sequence;
+    command.filename = nextWord(iss, "filename");
+  } else if (word == "quit") {
+    command.type = CommandType::Quit;
+  } else {
+    throw std::invalid_argument{"unknown command: " + word};
+  }
+  rejectExtra(iss);
+  return command;
 }
