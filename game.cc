@@ -11,7 +11,7 @@ import ability;
 
 export struct GameSetup {
   std::vector<Piece> links1, links2;
-  std::vector<std::unique_ptr<Ability>> abilities1, abilities2;
+  std::vector<std::vector<std::unique_ptr<Ability>>> abilities;
 };
 
 export class Game : public Subject {
@@ -23,7 +23,7 @@ public:
   PlayerId currentPlayer{1};
   bool abilityUsedThisTurn = false;
   std::optional<PlayerId> winner;
-  std::vector<std::unique_ptr<Ability>> abilities;
+  std::vector<std::vector<std::unique_ptr<Ability>>> abilities;
 
   Player &player(PlayerId); // look up an existing player by id, ids start at 1
 
@@ -46,6 +46,8 @@ public:
   void checkWin();
 
   bool isOver() const;
+
+  std::vector<std::unique_ptr<Ability>> &cardsOf(PlayerId);
 
 private:
   void download(PieceId pieceId, PlayerId recipient);

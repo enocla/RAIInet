@@ -18,8 +18,8 @@ void TextDisplay::printPlayer(PlayerId player, PlayerId viewer) const {
   std::cout << "Downloaded: " << p.getDownloadedData() << "D, "
             << p.getDownloadedViruses() << "V\n";
   int abilitiesLeft = 0;
-  for (const auto &card : game.abilities) {
-    if (card->owner == player && !card->isUsed())
+  for (const auto &card : game.abilities.at(player.value - 1)) {
+    if (!card->isUsed())
       ++abilitiesLeft;
   }
   std::cout << "Abilities: " << abilitiesLeft << '\n';

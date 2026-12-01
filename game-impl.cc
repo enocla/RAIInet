@@ -3,10 +3,7 @@ module game;
 Game::Game(GameSetup setup)
     : players{Player{PlayerId{1}}, Player{PlayerId{2}}},
       board{std::move(setup.links1), std::move(setup.links2)} {
-  for (auto &a : setup.abilities1)
-    abilities.push_back(std::move(a));
-  for (auto &a : setup.abilities2)
-    abilities.push_back(std::move(a));
+  abilities = std::move(setup.abilities);
 }
 
 // player ids are 1-indexed
@@ -78,6 +75,8 @@ bool Game::move(PieceId pieceId, Direction dir) {
   endTurn();
   return true;
 }
+
+bool Game::useAbility(int abilityId, Target target) {}
 
 void Game::enter(Piece &piece, Position next) {
   auto &nextsquare = board.at(next);

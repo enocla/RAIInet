@@ -9,13 +9,19 @@ import target;
 
 export class Ability {
   bool used = false;
+  // what each card actually does, called from use()
+  virtual bool apply(Board &, Player &user, const Target &) = 0;
+
 public:
   PlayerId owner;
   explicit Ability(PlayerId owner);
   virtual ~Ability() = default;
-  virtual bool use(Board &, Player &user, const Target &) = 0;
+
+  // returns false if the card is already used or apply() fails
+  // marks the card used on success
+  // we are using NVI
+  bool use(Board &, Player &user, const Target &);
   bool isUsed() const;
-  void markUsed();  // needs to be called by Game::useAbility after use() succeeds
 };
 
 export std::unique_ptr<Ability> makeAbility(char letter, PlayerId owner);
@@ -23,50 +29,58 @@ export std::vector<std::unique_ptr<Ability>>
 makeAbilities(const std::string &order, PlayerId owner);
 
 export class LinkBoost : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit LinkBoost(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 export class FirewallAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit FirewallAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 export class DownloadAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit DownloadAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 export class PolarizeAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit PolarizeAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 export class ScanAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit ScanAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 export class BlockadeAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit BlockadeAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 export class DiagonalAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit DiagonalAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };
 
 // this requires two targets we should probably do something else
 export class SwapAbility : public Ability {
+  bool apply(Board &, Player &user, const Target &) override;
+
 public:
   explicit SwapAbility(PlayerId owner);
-  bool use(Board &, Player &user, const Target &) override;
 };

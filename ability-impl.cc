@@ -8,8 +8,13 @@ import piece;
 
 Ability::Ability(PlayerId owner) : owner{owner} {}
 
+bool Ability::use(Board &board, Player &user, const Target &target) {
+  if (used || !apply(board, user, target)) return false;
+  used = true;
+  return true;
+}
+
 bool Ability::isUsed() const { return used; }
-void Ability::markUsed() { used = true; }
 
 // helper fcn to check if link is on board (if it is, return its pieceId)
 std::optional<PieceId> linkOnBoard(const Board &board, const Target &target) {
@@ -23,7 +28,7 @@ LinkBoost::LinkBoost(PlayerId owner) : Ability{owner} {}
 FirewallAbility::FirewallAbility(PlayerId owner) : Ability{owner} {}
 DownloadAbility::DownloadAbility(PlayerId owner) : Ability{owner} {}
 
-bool DownloadAbility::use(Board &board, Player &user, const Target &target) {
+bool DownloadAbility::apply(Board &board, Player &user, const Target &target) {
   // target must be a link on the board
   auto id = linkOnBoard(board, target); 
   if (!id.has_value()) return false;
@@ -36,7 +41,7 @@ bool DownloadAbility::use(Board &board, Player &user, const Target &target) {
 
 PolarizeAbility::PolarizeAbility(PlayerId owner) : Ability{owner} {}
 
-bool PolarizeAbility::use(Board &board, Player &, const Target &target) {
+bool PolarizeAbility::apply(Board &board, Player &, const Target &target) {
   auto id = linkOnBoard(board, target);
   if (!id.has_value()) return false;
   board.getPiece(*id).polarize();  // don't need ownership check (can polarize any link)
@@ -45,7 +50,7 @@ bool PolarizeAbility::use(Board &board, Player &, const Target &target) {
 
 ScanAbility::ScanAbility(PlayerId owner) : Ability{owner} {}
 
-bool ScanAbility::use(Board &board, Player &user, const Target &target) {
+bool ScanAbility::apply(Board &board, Player &user, const Target &target) {
   auto id = linkOnBoard(board, target);
   if (!id.has_value()) return false;
   // scanning does not reveal player's own links (just reject)

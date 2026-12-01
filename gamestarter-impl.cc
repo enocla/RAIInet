@@ -76,7 +76,8 @@ StartOptions parseArgs(int argc, char *argv[]) {
                            : readPlacement(link1, PlayerId{1});
   g.links2 = link2.empty() ? randomPlacement(PlayerId{2})
                            : readPlacement(link2, PlayerId{2});
-  g.abilities1 = makeAbilities(ability1, PlayerId{1});
-  g.abilities2 = makeAbilities(ability2, PlayerId{2});
+
+  g.abilities.push_back(makeAbilities(ability1, PlayerId{1}));
+  g.abilities.push_back(makeAbilities(ability2, PlayerId{2}));
   return options;
 }
