@@ -5,6 +5,7 @@ import <stdexcept>;
 import <optional>;
 import <variant>;
 import piece;
+import blockade;
 
 Ability::Ability(PlayerId owner) : owner{owner} {}
 
@@ -22,6 +23,18 @@ std::optional<PieceId> linkOnBoard(const Board &board, const Target &target) {
   PieceId id = std::get<PieceId>(target.value);
   if (!board.findPiece(id)) return std::nullopt;  // not on board
   return id;
+}
+
+// helper fcn to check if square is in-bounds with no link and no effect (if it is, return its position)
+std::optional<Position> emptySquareOnBoard(Board &board, const Target &target) {
+  if (!std::holds_alternative<Position>(target.value)) return std::nullopt;  // not a square but rather a link
+  Position pos = std::get<Position>(target.value);
+  if (pos.row < 0 || pos.row >= Board::height || pos.col < 0 || pos.col >= Board::width) {
+    return std::nullopt;  // out of bounds
+  }
+  auto &square = board.at(pos);
+  if (square.occupant.has_value() || square.effect) return std::nullopt;  // occupied or has effect
+  return pos;
 }
 
 LinkBoost::LinkBoost(PlayerId owner) : Ability{owner} {}
@@ -61,6 +74,14 @@ bool ScanAbility::apply(Board &board, Player &user, const Target &target) {
 }
 
 BlockadeAbility::BlockadeAbility(PlayerId owner) : Ability{owner} {}
+
+bool BlockadeAbility::apply(Board &board, Player &, const Target &target) {
+  auto pos = emptySquareOnBoard(board, target);
+  if (!pos.has_value()) return false;
+  board.at(*pos).effect = std::make_unique<Blockade>();
+  return true;
+}
+
 DiagonalAbility::DiagonalAbility(PlayerId owner) : Ability{owner} {}
 SwapAbility::SwapAbility(PlayerId owner) : Ability{owner} {}
 
