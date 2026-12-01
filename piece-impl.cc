@@ -3,16 +3,29 @@ module piece;
 Move::Move(int dy, int dx) : dy{dy}, dx{dx} {}
 
 Move::Move(Direction dir) : dy{0}, dx{0} {
-  if (dir == Direction::Up) {
+  if (dir == Direction::Up || dir == Direction::UpLeft ||
+      dir == Direction::UpRight)
     dy = -1;
-  } else if (dir == Direction::Down) {
+  if (dir == Direction::Down || dir == Direction::DownLeft ||
+      dir == Direction::DownRight)
     dy = 1;
-  } else if (dir == Direction::Left) {
+  if (dir == Direction::Left || dir == Direction::UpLeft ||
+      dir == Direction::DownLeft)
     dx = -1;
-  } else if (dir == Direction::Right) {
+  if (dir == Direction::Right || dir == Direction::UpRight ||
+      dir == Direction::DownRight)
     dx = 1;
-  }
 }
+
+int sign(int v) {
+  if (v > 0)
+    return 1;
+  if (v < 0)
+    return -1;
+  return 0;
+}
+
+Move Move::unit() const { return Move{sign(dy), sign(dx)}; }
 
 Piece::Piece(PieceId id, PlayerId owner, PieceType type, int strength)
     : id{id}, owner{owner}, type{type}, strength{strength} {
@@ -27,6 +40,14 @@ PlayerId Piece::getOwner() const { return owner; }
 PieceType Piece::getType() const { return type; }
 int Piece::getStrength() const { return strength; }
 const std::set<Move> &Piece::getMoveset() const { return moveset; }
+
+std::optional<Move> Piece::moveFor(Direction dir) const {
+  for (Move m : moveset) {
+    if (m.unit() == Move{dir})
+      return m;
+  }
+  return std::nullopt;
+}
 
 void Piece::addMove(Move move) { moveset.insert(move); }
 void Piece::removeMove(Move move) { moveset.erase(move); }

@@ -43,8 +43,10 @@ bool Game::move(PieceId pieceId, Direction dir) {
   if (piece.getOwner() != currentPlayer)
     return false;
 
-  Move step{dir};
-  auto next = Position{pos.row + step.dy, pos.col + step.dx};
+  auto step = piece.moveFor(dir);
+  if (!step.has_value())
+    return false;
+  auto next = Position{pos.row + step->dy, pos.col + step->dx};
 
   if (!board.inBoundsLeftRight(next))
     return false;

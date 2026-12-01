@@ -37,27 +37,50 @@ void CommandInterpreter::run(std::istream &in) {
 // read the next whitespace-separated word (or throw if missing)
 std::string nextWord(std::istringstream &iss, const std::string &what) {
   std::string word;
-  if (!(iss >> word)) throw std::invalid_argument{"missing " + what};
+  if (!(iss >> word))
+    throw std::invalid_argument{"missing " + what};
   return word;
 }
 
-// return corresponding pieceId of link (a-h: 0-7, A-H: 8-15) or throw on an invalid argument
+// return corresponding pieceId of link (a-h: 0-7, A-H: 8-15) or throw on an
+// invalid argument
 PieceId linkFromWord(const std::string &word) {
   if (word.size() == 1) {
     char c = word[0];
-    if (c >= 'a' && c < 'a' + LINKS_PER_PLAYER) return PieceId{c - 'a'};
-    if (c >= 'A' && c < 'A' + LINKS_PER_PLAYER) return PieceId{LINKS_PER_PLAYER + (c - 'A')};
+    if (c >= 'a' && c < 'a' + LINKS_PER_PLAYER)
+      return PieceId{c - 'a'};
+    if (c >= 'A' && c < 'A' + LINKS_PER_PLAYER)
+      return PieceId{LINKS_PER_PLAYER + (c - 'A')};
   }
   throw std::invalid_argument{"no such link: " + word};
 }
 
 // return direction of move or throw on an invalid argument
 Direction directionFromWord(const std::string &word) {
-  if (word == "up") return Direction::Up;
-  if (word == "down") return Direction::Down;
-  if (word == "left") return Direction::Left;
-  if (word == "right") return Direction::Right;
+  if (word == "up")
+    return Direction::Up;
+  if (word == "down")
+    return Direction::Down;
+  if (word == "left")
+    return Direction::Left;
+  if (word == "right")
+    return Direction::Right;
   throw std::invalid_argument{"unknown direction: " + word};
+}
+
+// "up right" or "right up"
+Direction combine(Direction a, Direction b) {
+  bool aVertical = a == Direction::Up || a == Direction::Down;
+  bool bVertical = b == Direction::Up || b == Direction::Down;
+  if (aVertical == bVertical)
+    throw std::invalid_argument{"a diagonal needs up/down and left/right"};
+  Direction vertical = aVertical ? a : b;
+  Direction horizontal = aVertical ? b : a;
+  if (vertical == Direction::Up)
+    return horizontal == Direction::Left ? Direction::UpLeft
+                                         : Direction::UpRight;
+  return horizontal == Direction::Left ? Direction::DownLeft
+                                       : Direction::DownRight;
 }
 
 // Word->integer conversion ("3" -> 3)
@@ -65,7 +88,7 @@ int toInt(const std::string &word) {
   std::istringstream num{word};
   int n;
   char leftover;
-  if (!(num >> n) || (num >> leftover)) {  // throw "x", "3x", etc...
+  if (!(num >> n) || (num >> leftover)) { // throw "x", "3x", etc...
     throw std::invalid_argument{"not a number: " + word};
   }
   return n;
@@ -74,7 +97,8 @@ int toInt(const std::string &word) {
 // throws anything left on line after a complete command
 void rejectExtra(std::istringstream &iss) {
   std::string extra;
-  if (iss >> extra) throw std::invalid_argument{"unexpected '" + extra + "'"};
+  if (iss >> extra)
+    throw std::invalid_argument{"unexpected '" + extra + "'"};
 }
 
 Command CommandInterpreter::parse(std::string line) {
@@ -82,13 +106,17 @@ Command CommandInterpreter::parse(std::string line) {
   std::istringstream iss{line};
   std::string word = nextWord(iss, "command");
 
-  if (word == "move") {  // move <link> <up|down|left|right>
+  if (word == "move") { // move <link> <dir> [<dir>], e.g. "move a up right"
     command.type = CommandType::Move;
     command.piece = linkFromWord(nextWord(iss, "link"));
     command.direction = directionFromWord(nextWord(iss, "direction"));
+    std::string second;
+    if (iss >> second)
+      command.direction = combine(command.direction, directionFromWord(second));
   } else if (word == "abilities") {
     command.type = CommandType::Abilities;
-  } else if (word == "ability") {  // ability <N> <link> | ability <N> <row> <col>
+  } else if (word ==
+             "ability") { // ability <N> <link> | ability <N> <row> <col>
     command.type = CommandType::Ability;
     command.abilityId = toInt(nextWord(iss, "ability number"));
     std::string second = nextWord(iss, "target");
@@ -103,7 +131,7 @@ Command CommandInterpreter::parse(std::string line) {
     }
   } else if (word == "board") {
     command.type = CommandType::Board;
-  } else if (word == "sequence") {  // sequence <file>
+  } else if (word == "sequence") { // sequence <file>
     command.type = CommandType::Sequence;
     command.filename = nextWord(iss, "filename");
   } else if (word == "quit") {

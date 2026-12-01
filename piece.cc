@@ -3,11 +3,21 @@ export module piece;
 import <compare>;
 import <set>;
 import <map>;
+import <optional>;
 export import ids;
 
 export enum class PieceType { Data, Virus };
 
-export enum class Direction { Up, Down, Left, Right };
+export enum class Direction {
+  Up,
+  Down,
+  Left,
+  Right,
+  UpLeft,
+  UpRight,
+  DownLeft,
+  DownRight
+};
 
 export class Move {
 public:
@@ -16,6 +26,8 @@ public:
   auto operator<=>(const Move &) const = default;
   Move(Direction dir);
   Move(int dy, int dx);
+  // same direction but only one square, e.g. (-2, 0) -> (-1, 0)
+  Move unit() const;
 };
 
 export class Piece {
@@ -33,6 +45,7 @@ public:
   PieceType getType() const;
   int getStrength() const;
   const std::set<Move> &getMoveset() const;
+  std::optional<Move> moveFor(Direction dir) const;
   void addMove(Move move);
   void removeMove(Move move);
   void polarize();
