@@ -19,7 +19,8 @@ void TextDisplay::printPlayer(PlayerId player, PlayerId viewer) const {
             << p.getDownloadedViruses() << "V\n";
   int abilitiesLeft = 0;
   for (const auto &card : game.abilities) {
-    if (card->owner == player && !card->isUsed()) ++abilitiesLeft;
+    if (card->owner == player && !card->isUsed())
+      ++abilitiesLeft;
   }
   std::cout << "Abilities: " << abilitiesLeft << '\n';
   // link lines
@@ -83,6 +84,6 @@ void TextDisplay::render() {
   printPlayer(PlayerId{2}, viewer);
 }
 
-void TextDisplay::showAbilities {
+void TextDisplay::showAbilities() {
   // TODO: list the viewer's cards with their numbers and used/unused
-}
+};
