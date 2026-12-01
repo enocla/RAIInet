@@ -15,8 +15,8 @@ import squareeffect;
 // firewall: the firewall effect applies prior to the battle taking place
 
 export class Firewall : public SquareEffect {
-public:
   PlayerId owner;
+public:
   explicit Firewall(PlayerId owner);
   std::optional<PlayerId> onEnter(Piece &entering) override;
   DisplayEffectInfo getDisplayInfo() const override;
