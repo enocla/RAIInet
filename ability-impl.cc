@@ -8,6 +8,7 @@ import <variant>;
 import <random>;
 import piece;
 import blockade;
+import firewall;
 
 Ability::Ability(PlayerId owner) : owner{owner} {}
 
@@ -68,6 +69,15 @@ bool LinkBoost::apply(Board &board, Player &user, const Target &target) {
 }
 
 FirewallAbility::FirewallAbility(PlayerId owner) : Ability{owner} {}
+
+bool FirewallAbility::apply(Board &board, Player &owner, const Target &target) {
+  auto pos = emptySquareOnBoard(board, target);
+  if (!pos.has_value())
+    return false;
+  board.at(*pos).effect = std::make_unique<Firewall>(owner.getId());
+  return true;
+}
+
 DownloadAbility::DownloadAbility(PlayerId owner) : Ability{owner} {}
 
 bool DownloadAbility::apply(Board &board, Player &user, const Target &target) {
