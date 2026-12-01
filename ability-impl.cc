@@ -2,17 +2,59 @@ module ability;
 import <memory>;
 import <algorithm>;
 import <stdexcept>;
+import <optional>;
+import <variant>;
+import piece;
 
 Ability::Ability(PlayerId owner) : owner{owner} {}
 
-bool isUsed() const { return used; }
-void markUsed() { used = true; }
+bool Ability::isUsed() const { return used; }
+void Ability::markUsed() { used = true; }
+
+// helper fcn to check if link is on board (if it is, return its pieceId)
+std::optional<PieceId> linkOnBoard(const Board &board, const Target &target) {
+  if (!std::holds_alternative<PieceId>(target.value)) return std::nullopt;  // not a link but rather a square
+  PieceId id = std::get<PieceId>(target.value);
+  if (!board.findPiece(id)) return std::nullopt;  // not on board
+  return id;
+}
 
 LinkBoost::LinkBoost(PlayerId owner) : Ability{owner} {}
 FirewallAbility::FirewallAbility(PlayerId owner) : Ability{owner} {}
 DownloadAbility::DownloadAbility(PlayerId owner) : Ability{owner} {}
+
+bool DownloadAbility::use(Board &board, Player &user, const Target &target) {
+  // target must be a link on the board
+  auto id = linkOnBoard(board, target); 
+  if (!id.has_value()) return false;
+  // target must be owned by opponent  
+  if (board.getPiece(*id).getOwner() == user.getId()) return false;
+  // take it off the board and count it as user's download
+  user.recordDownload(board.removeFromBoard(*id, user.getId()));
+  return true;
+}
+
 PolarizeAbility::PolarizeAbility(PlayerId owner) : Ability{owner} {}
+
+bool PolarizeAbility::use(Board &board, Player &, const Target &target) {
+  auto id = linkOnBoard(board, target);
+  if (!id.has_value()) return false;
+  board.getPiece(*id).polarize();  // don't need ownership check (can polarize any link)
+  return true;
+}
+
 ScanAbility::ScanAbility(PlayerId owner) : Ability{owner} {}
+
+bool ScanAbility::use(Board &board, Player &user, const Target &target) {
+  auto id = linkOnBoard(board, target);
+  if (!id.has_value()) return false;
+  // scanning does not reveal player's own links (just reject)
+  Piece &piece = board.getPiece(*id);
+  if (piece.getOwner() == user.getId()) return false;
+  piece.revealTo(user.getId());
+  return true;
+}
+
 BlockadeAbility::BlockadeAbility(PlayerId owner) : Ability{owner} {}
 DiagonalAbility::DiagonalAbility(PlayerId owner) : Ability{owner} {}
 SwapAbility::SwapAbility(PlayerId owner) : Ability{owner} {}
