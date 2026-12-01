@@ -76,7 +76,23 @@ bool Game::move(PieceId pieceId, Direction dir) {
   return true;
 }
 
-bool Game::useAbility(int abilityId, Target target) {}
+bool Game::useAbility(int n, Target target) {
+  if (isOver() || abilityUsedThisTurn)
+    return false;
+
+  auto &cards = abilities.at(currentPlayer.value - 1);
+
+  if (n < 1 || n > cards.size())
+    return false;
+
+  if (!cards[n - 1]->use(board, player(currentPlayer), target))
+    return false;
+
+  abilityUsedThisTurn = true;
+  checkWin();
+  notifyObservers();
+  return true;
+}
 
 void Game::enter(Piece &piece, Position next) {
   auto &nextsquare = board.at(next);
