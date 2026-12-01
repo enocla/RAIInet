@@ -35,6 +35,8 @@ Piece::Piece(PieceId id, PlayerId owner, PieceType type, int strength)
   moveset.insert(Move{Direction::Right});
 }
 
+Piece::~Piece() {}
+
 PieceId Piece::getId() const { return id; }
 PlayerId Piece::getOwner() const { return owner; }
 PieceType Piece::getType() const { return type; }

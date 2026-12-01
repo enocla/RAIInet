@@ -40,6 +40,7 @@ export class Piece {
 
 public:
   Piece(PieceId id, PlayerId owner, PieceType type, int strength);
+  ~Piece();
   PieceId getId() const;
   PlayerId getOwner() const;
   PieceType getType() const;

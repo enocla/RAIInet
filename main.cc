@@ -1,10 +1,13 @@
 import <iostream>;
 import <stdexcept>;
 import <utility>;
+import <memory>;
+
 import game;
 import gamestarter;
 import textdisplay;
 import commandinterpreter;
+import graphics;
 
 int main(int argc, char *argv[]) {
   try {
@@ -13,6 +16,12 @@ int main(int argc, char *argv[]) {
     Game game{std::move(options.game)};
     TextDisplay text{game};
     game.attach(&text);
+
+    std::unique_ptr<GraphicsDisplay> graphics;
+    if (options.graphics) {
+      graphics = std::make_unique<GraphicsDisplay>(game);
+      game.attach(graphics.get());
+    }
 
     CommandInterpreter interpreter{game};
     interpreter.run(std::cin);
