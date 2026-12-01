@@ -84,6 +84,17 @@ void TextDisplay::render() {
   printPlayer(PlayerId{2}, viewer);
 }
 
+// list the viewer's cards with their numbers and used/unused
 void TextDisplay::showAbilities() {
-  // TODO: list the viewer's cards with their numbers and used/unused
-};
+  PlayerId viewer = viewpoint ? *viewpoint : game.currentPlayer;
+  const auto &cards = game.abilities.at(viewer.value - 1);
+  for (std::size_t i = 0; i < cards.size(); ++i) {
+    std::cout << i + 1 << ": " << cards[i]->getName();
+    if (cards[i]->isUsed()) {
+      std::cout << " (used)";
+    } else {
+      std::cout << " (unused)";
+    }
+    std::cout << '\n';
+  }
+}

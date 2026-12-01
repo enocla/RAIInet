@@ -9,12 +9,13 @@ import target;
 
 export class Ability {
   bool used = false;
+  std::string name;  // name for abilities display
   // what each card actually does, called from use()
   virtual bool apply(Board &, Player &user, const Target &) = 0;
 
 public:
   PlayerId owner;
-  explicit Ability(PlayerId owner);
+  explicit Ability(PlayerId owner, std::string name);
   virtual ~Ability() = default;
 
   // returns false if the card is already used or apply() fails
@@ -22,6 +23,7 @@ public:
   // we are using NVI
   bool use(Board &, Player &user, const Target &);
   bool isUsed() const;
+  const std::string &getName() const;
 };
 
 export std::unique_ptr<Ability> makeAbility(char letter, PlayerId owner);

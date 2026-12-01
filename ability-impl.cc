@@ -6,11 +6,12 @@ import <stdexcept>;
 import <optional>;
 import <variant>;
 import <random>;
+import <utility>;
 import piece;
 import blockade;
 import firewall;
 
-Ability::Ability(PlayerId owner) : owner{owner} {}
+Ability::Ability(PlayerId owner, std::string name) : name{std::move(name)}, owner{owner} {}
 
 bool Ability::use(Board &board, Player &user, const Target &target) {
   if (used || !apply(board, user, target))
@@ -20,6 +21,8 @@ bool Ability::use(Board &board, Player &user, const Target &target) {
 }
 
 bool Ability::isUsed() const { return used; }
+
+const std::string &Ability::getName() const { return name; }
 
 // helper fcn to check if link is on board (if it is, return its pieceId)
 std::optional<PieceId> linkOnBoard(const Board &board, const Target &target) {
@@ -47,7 +50,7 @@ std::optional<Position> emptySquareOnBoard(Board &board, const Target &target) {
   return pos;
 }
 
-LinkBoost::LinkBoost(PlayerId owner) : Ability{owner} {}
+LinkBoost::LinkBoost(PlayerId owner) : Ability{owner, "Link Boost"} {}
 
 bool LinkBoost::apply(Board &board, Player &user, const Target &target) {
   // target must be a link on the board
@@ -68,7 +71,7 @@ bool LinkBoost::apply(Board &board, Player &user, const Target &target) {
   return true;
 }
 
-FirewallAbility::FirewallAbility(PlayerId owner) : Ability{owner} {}
+FirewallAbility::FirewallAbility(PlayerId owner) : Ability{owner, "Firewall"} {}
 
 bool FirewallAbility::apply(Board &board, Player &owner, const Target &target) {
   auto pos = emptySquareOnBoard(board, target);
@@ -78,7 +81,7 @@ bool FirewallAbility::apply(Board &board, Player &owner, const Target &target) {
   return true;
 }
 
-DownloadAbility::DownloadAbility(PlayerId owner) : Ability{owner} {}
+DownloadAbility::DownloadAbility(PlayerId owner) : Ability{owner, "Download"} {}
 
 bool DownloadAbility::apply(Board &board, Player &user, const Target &target) {
   // target must be a link on the board
@@ -93,7 +96,7 @@ bool DownloadAbility::apply(Board &board, Player &user, const Target &target) {
   return true;
 }
 
-PolarizeAbility::PolarizeAbility(PlayerId owner) : Ability{owner} {}
+PolarizeAbility::PolarizeAbility(PlayerId owner) : Ability{owner, "Polarize"} {}
 
 bool PolarizeAbility::apply(Board &board, Player &, const Target &target) {
   auto id = linkOnBoard(board, target);
@@ -104,7 +107,7 @@ bool PolarizeAbility::apply(Board &board, Player &, const Target &target) {
   return true;
 }
 
-ScanAbility::ScanAbility(PlayerId owner) : Ability{owner} {}
+ScanAbility::ScanAbility(PlayerId owner) : Ability{owner, "Scan"} {}
 
 bool ScanAbility::apply(Board &board, Player &user, const Target &target) {
   auto id = linkOnBoard(board, target);
@@ -118,7 +121,7 @@ bool ScanAbility::apply(Board &board, Player &user, const Target &target) {
   return true;
 }
 
-BlockadeAbility::BlockadeAbility(PlayerId owner) : Ability{owner} {}
+BlockadeAbility::BlockadeAbility(PlayerId owner) : Ability{owner, "Blockade"} {}
 
 bool BlockadeAbility::apply(Board &board, Player &, const Target &target) {
   auto pos = emptySquareOnBoard(board, target);
@@ -128,7 +131,7 @@ bool BlockadeAbility::apply(Board &board, Player &, const Target &target) {
   return true;
 }
 
-DiagonalAbility::DiagonalAbility(PlayerId owner) : Ability{owner} {}
+DiagonalAbility::DiagonalAbility(PlayerId owner) : Ability{owner, "Diagonal"} {}
 
 bool DiagonalAbility::apply(Board &board, Player &user, const Target &target) {
   // target must be one of your links on the board
@@ -144,7 +147,7 @@ bool DiagonalAbility::apply(Board &board, Player &user, const Target &target) {
   link.addMove(Move{Direction::DownRight});
   return true;
 }
-SwapAbility::SwapAbility(PlayerId owner) : Ability{owner} {}
+SwapAbility::SwapAbility(PlayerId owner) : Ability{owner, "Swap"} {}
 
 // seed from which link is on which square
 unsigned boardSeed(const Board &board) {
