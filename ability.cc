@@ -77,7 +77,7 @@ public:
   explicit DiagonalAbility(PlayerId owner);
 };
 
-// this requires two targets we should probably do something else
+// swaps one of your links with a random other link on the board
 export class SwapAbility : public Ability {
   bool apply(Board &, Player &user, const Target &) override;
 

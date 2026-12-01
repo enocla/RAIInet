@@ -89,3 +89,13 @@ void Board::relocate(PieceId pieceId, Position to) {
   at(from.value()).occupant.reset();
   at(to).occupant = pieceId;
 }
+
+void Board::swapPositions(PieceId a, PieceId b) {
+  auto posA = findPiece(a);
+  auto posB = findPiece(b);
+  if (!posA.has_value() || !posB.has_value()) {
+    throw std::logic_error{"swapping a link that isn't on the board"};
+  }
+  at(*posA).occupant = b;
+  at(*posB).occupant = a;
+}

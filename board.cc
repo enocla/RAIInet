@@ -28,6 +28,8 @@ public:
   // only way to take a link off the board, returns its type
   PieceType removeFromBoard(PieceId pieceId, PlayerId recipient);
   void relocate(PieceId pieceId, Position to);
+  // swaps the squares of two links that are both on the board
+  void swapPositions(PieceId a, PieceId b);
 
 private:
   // TODO: make this more elegant

@@ -5,6 +5,7 @@ import <algorithm>;
 import <stdexcept>;
 import <optional>;
 import <variant>;
+import <random>;
 import piece;
 import blockade;
 
@@ -134,6 +135,35 @@ bool DiagonalAbility::apply(Board &board, Player &user, const Target &target) {
   return true;
 }
 SwapAbility::SwapAbility(PlayerId owner) : Ability{owner} {}
+
+// seed from which link is on which square
+unsigned boardSeed(const Board &board) {
+  unsigned seed = 0;
+  for (const auto &row : board.squares)
+    for (const auto &square : row)
+      seed = seed * 31 + (square.occupant ? square.occupant->value + 1 : 0);
+  return seed;
+}
+
+bool SwapAbility::apply(Board &board, Player &user, const Target &target) {
+  // target must be owned by you
+  auto id = linkOnBoard(board, target);
+  if (!id.has_value())
+    return false;
+  if (board.getPiece(*id).getOwner() != user.getId())
+    return false;
+
+  std::vector<PieceId> others;
+  for (int i = 0; i < 2 * LINKS_PER_PLAYER; ++i)
+    if (i != id->value && board.findPiece(PieceId{i}))
+      others.push_back(PieceId{i});
+  if (others.empty())
+    return false;
+
+  std::default_random_engine rng{boardSeed(board)};
+  board.swapPositions(*id, others[rng() % others.size()]);
+  return true;
+}
 
 std::unique_ptr<Ability> makeAbility(char letter, PlayerId owner) {
   switch (letter) {
