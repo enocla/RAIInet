@@ -11,7 +11,7 @@ private:
   void printBoard() const;
 
 public:
-  explicit TextDisplay(Game &game,
+  explicit TextDisplay(const Game &game,
                        std::optional<PlayerId> viewpoint = std::nullopt);
   void render() override;
   void showAbilities() override;

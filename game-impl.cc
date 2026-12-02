@@ -8,6 +8,9 @@ Game::Game(GameSetup setup)
 
 // player ids are 1-indexed
 Player &Game::player(PlayerId id) { return players.at(id.value - 1); }
+const Player &Game::player(PlayerId id) const {
+  return players.at(id.value - 1);
+}
 
 void Game::download(PieceId pieceId, PlayerId recipient) {
   player(recipient).recordDownload(board.removeFromBoard(pieceId, recipient));

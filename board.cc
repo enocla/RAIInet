@@ -22,8 +22,10 @@ public:
 
   bool inBoundsLeftRight(Position &position) const;
   Square &at(Position position);
+  const Square &at(Position position) const; // for displays
   std::optional<Position> findPiece(PieceId pieceId) const;
   Piece &getPiece(PieceId pieceId);
+  const Piece &getPiece(PieceId pieceId) const; // for displays
 
   // only way to take a link off the board, returns its type
   PieceType removeFromBoard(PieceId pieceId, PlayerId recipient);

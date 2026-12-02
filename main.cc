@@ -24,6 +24,8 @@ int main(int argc, char *argv[]) {
     }
 
     CommandInterpreter interpreter{game};
+
+    game.notifyObservers();
     interpreter.run(std::cin);
 
     if (game.winner)

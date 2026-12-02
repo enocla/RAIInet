@@ -9,12 +9,12 @@ export class Xwindow {
   Window w;
   int s;
   GC gc;
-  unsigned long colours[10];
+  unsigned long colours[11]; // one per colour in the enum below
 
 public:
-  Xwindow(int width = 500,
-          int height = 500); // Constructor; displays the window.
-  ~Xwindow();                // Destructor; destroys the window.
+  Xwindow(int width = 800,
+          int height = 1200); // Constructor; displays the window.
+  ~Xwindow();                 // Destructor; destroys the window.
   Xwindow(const Xwindow &) = delete;
   Xwindow &operator=(const Xwindow &) = delete;
 
@@ -29,11 +29,17 @@ public:
     Yellow,
     Magenta,
     Orange,
-    Brown
+    Brown,
+    OffWhite,
   };
 
   // Draws a rectangle
   void fillRectangle(int x, int y, int width, int height, int colour = Black);
+  void rectangleWithBorders(int x, int y, int width, int height,
+                            int fill = White, int borderColor = Black,
+                            int borderWidth = 8);
+  void drawBorder(int x, int y, int width, int height, int colour = Black,
+                  int borderWidth = 8);
 
   // Draws a string
   void drawString(int x, int y, std::string msg);

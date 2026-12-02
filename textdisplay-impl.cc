@@ -10,35 +10,10 @@ import player;
 import ability;
 
 const std::string BOARD_BORDER = "========";
-const int LINKS_PER_LINE = 4;
 
 void TextDisplay::printPlayer(PlayerId player, PlayerId viewer) const {
-  std::cout << "Player " << player.value << ":\n";
-  const Player &p = game.player(player);
-  std::cout << "Downloaded: " << p.getDownloadedData() << "D, "
-            << p.getDownloadedViruses() << "V\n";
-  int abilitiesLeft = 0;
-  for (const auto &card : game.abilities.at(player.value - 1)) {
-    if (!card->isUsed())
-      ++abilitiesLeft;
-  }
-  std::cout << "Abilities: " << abilitiesLeft << '\n';
-  // link lines
-  for (int i = 0; i < LINKS_PER_PLAYER; ++i) {
-    if (i % LINKS_PER_LINE != 0)
-      std::cout << ' '; // space btw entries except for line start/end
-    int linkId = (player.value - 1) * LINKS_PER_PLAYER + i;
-    const Piece &piece = game.board.getPiece(PieceId{linkId});
-    std::cout << piece.symbol() << ": ";
-    if (piece.isVisibleTo(viewer)) {
-      std::cout << (piece.getType() == PieceType::Data ? 'D' : 'V')
-                << piece.getStrength();
-    } else {
-      std::cout << '?';
-    }
-    if (i % LINKS_PER_LINE == LINKS_PER_LINE - 1)
-      std::cout << '\n'; // newline after 4th and 8th link
-  }
+  for (const auto &line : playerLines(player, viewer))
+    std::cout << line << '\n';
 }
 
 void TextDisplay::printBoard() const {
@@ -73,7 +48,7 @@ void TextDisplay::printBoard() const {
   std::cout << BOARD_BORDER << '\n';
 }
 
-TextDisplay::TextDisplay(Game &game, std::optional<PlayerId> viewpoint)
+TextDisplay::TextDisplay(const Game &game, std::optional<PlayerId> viewpoint)
     : View{game, viewpoint} {}
 
 void TextDisplay::render() {
@@ -87,14 +62,6 @@ void TextDisplay::render() {
 // list the viewer's cards with their numbers and used/unused
 void TextDisplay::showAbilities() {
   PlayerId viewer = viewpoint ? *viewpoint : game.currentPlayer;
-  const auto &cards = game.abilities.at(viewer.value - 1);
-  for (std::size_t i = 0; i < cards.size(); ++i) {
-    std::cout << i + 1 << ": " << cards[i]->getName();
-    if (cards[i]->isUsed()) {
-      std::cout << " (used)";
-    } else {
-      std::cout << " (unused)";
-    }
-    std::cout << '\n';
-  }
+  for (const auto &line : abilityLines(viewer))
+    std::cout << line << '\n';
 }

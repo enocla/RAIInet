@@ -48,6 +48,10 @@ Square &Board::at(Position position) {
   return squares.at(position.row).at(position.col);
 }
 
+const Square &Board::at(Position position) const {
+  return squares.at(position.row).at(position.col);
+}
+
 std::optional<Position> Board::findPiece(PieceId pieceId) const {
   for (int row = 0; row < squares.size(); row++) {
     for (int col = 0; col < squares.at(row).size(); col++) {
@@ -62,6 +66,15 @@ std::optional<Position> Board::findPiece(PieceId pieceId) const {
 
 Piece &Board::getPiece(PieceId pieceId) {
   for (auto &piece : pieces) {
+    if (piece.getId() == pieceId) {
+      return piece;
+    }
+  }
+  throw std::out_of_range{"invalid piece id"};
+}
+
+const Piece &Board::getPiece(PieceId pieceId) const {
+  for (const auto &piece : pieces) {
     if (piece.getId() == pieceId) {
       return piece;
     }
