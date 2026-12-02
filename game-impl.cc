@@ -87,7 +87,7 @@ bool Game::useAbility(int n, Target target) {
 
   auto &cards = abilities.at(currentPlayer.value - 1);
 
-  if (n < 1 || n > cards.size())
+  if (n < 1 || n > (int)cards.size())
     return false;
 
   if (!cards[n - 1]->use(board, player(currentPlayer), target))

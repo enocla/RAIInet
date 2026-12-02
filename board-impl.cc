@@ -29,12 +29,12 @@ Board::Board(std::vector<Piece> link1, std::vector<Piece> link2) {
 
   addServers();
 
-  for (int i = 0; i < link1.size(); i++) {
+  for (int i = 0; i < (int)link1.size(); i++) {
     at(Position{starting_heights_p1[i], i}).occupant = link1.at(i).getId();
     pieces.push_back(std::move(link1.at(i)));
   }
 
-  for (int i = 0; i < link2.size(); i++) {
+  for (int i = 0; i < (int)link2.size(); i++) {
     at(Position{starting_heights_p2[i], i}).occupant = link2.at(i).getId();
     pieces.push_back(std::move(link2.at(i)));
   }
@@ -53,8 +53,8 @@ const Square &Board::at(Position position) const {
 }
 
 std::optional<Position> Board::findPiece(PieceId pieceId) const {
-  for (int row = 0; row < squares.size(); row++) {
-    for (int col = 0; col < squares.at(row).size(); col++) {
+  for (int row = 0; row < (int)squares.size(); row++) {
+    for (int col = 0; col < (int)squares.at(row).size(); col++) {
       auto &cell = squares.at(row).at(col);
       if (cell.occupant.has_value() && cell.occupant.value() == pieceId) {
         return Position{row, col};
