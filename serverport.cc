@@ -7,8 +7,9 @@ import squareeffect;
 // the owner's links cannot enter
 // an enemy link entering is downloaded by the owner
 export class ServerPort : public SquareEffect {
-public:
   PlayerId owner;
+
+public:
   explicit ServerPort(PlayerId owner);
 
   bool blocking(const Piece &entering) const override;

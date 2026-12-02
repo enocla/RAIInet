@@ -21,7 +21,10 @@ public:
 
   // returns no value if the move continues (e.g with a battle)
   // playerId: the player who downloads the entering link.
-  virtual std::optional<PlayerId> onEnter(Piece &entering) = 0;
+  // by default nothing happens
+  virtual std::optional<PlayerId> onEnter(Piece &entering) {
+    return std::nullopt;
+  }
 
   virtual DisplayEffectInfo getDisplayInfo() const = 0;
 };
