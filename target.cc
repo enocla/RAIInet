@@ -1,7 +1,7 @@
 export module target;
 
 import <variant>;
-import piece;
+import ids;
 
 export class Position {
 public:
