@@ -43,6 +43,14 @@ void GraphicsDisplay::render() {
 
   panel.push_back("Player " + std::to_string(game.currentPlayer.value) + "'s" +
                   " turn");
+
+  panel.push_back("");
+
+  panel.push_back(game.isOver()
+                      ? "Player " + std::to_string(game.winner.value().value) +
+                            " has won!"
+                      : "");
+
   drawLines(panel, BOARD_WIDTH_PX, 0, PANEL_WIDTH_PX, WINDOW_HEIGHT);
   w.fillRectangle(BOARD_WIDTH_PX, 0, 1, WINDOW_HEIGHT, Xwindow::Black);
 }
