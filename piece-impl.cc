@@ -58,11 +58,7 @@ void Piece::polarize() {
   type = type == PieceType::Data ? PieceType::Virus : PieceType::Data;
 }
 
-char Piece::symbol() const {
-  int idx = id.value % LINKS_PER_PLAYER; // 0 to 7
-  char first = (owner.value == 1) ? 'a' : 'A';
-  return first + idx;
-}
+char Piece::symbol() const { return id.symbol(); }
 
 bool Piece::isVisibleTo(PlayerId player) const {
   // return true if player is owner or has entry in map and false otherwise
