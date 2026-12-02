@@ -3,19 +3,20 @@ import <memory>;
 import <stdexcept>;
 import serverport;
 
-void Board::addServers() {
-  // top two, middle columns are 3 and 4 since 0-indexed
-  at(Position{0, 3}).effect = std::make_unique<ServerPort>(PlayerId{1});
-  at(Position{0, 4}).effect = std::make_unique<ServerPort>(PlayerId{1});
-
-  // bottom two server ports
-  at(Position{height - 1, 3}).effect =
-      std::make_unique<ServerPort>(PlayerId{2});
-  at(Position{height - 1, 4}).effect =
-      std::make_unique<ServerPort>(PlayerId{2});
+// rows are 0-indexed, p1 starts at the top and p2 at the bottom
+int Board::fromHomeEdge(PlayerId player, int rowsIn) const {
+  return player == PlayerId{1} ? rowsIn : height - 1 - rowsIn;
 }
 
-Board::Board(std::vector<Piece> link1, std::vector<Piece> link2) {
+void Board::addServers() {
+  // each player's own edge, middle columns are 3 and 4 since 0-indexed
+  for (int p = 1; p <= PLAYER_COUNT; ++p)
+    for (int col : server_cols)
+      squareAt(Position{fromHomeEdge(PlayerId{p}, 0), col}).effect =
+          std::make_unique<ServerPort>(PlayerId{p});
+}
+
+Board::Board(std::vector<Piece> links) {
   squares.reserve(height);
   for (int i = 0; i < height; ++i) {
     auto &row = squares.emplace_back();
@@ -25,26 +26,24 @@ Board::Board(std::vector<Piece> link1, std::vector<Piece> link2) {
     }
   }
 
-  pieces.reserve(width * 2);
+  pieces.reserve(PLAYER_COUNT * LINKS_PER_PLAYER);
 
   addServers();
 
-  for (int i = 0; i < (int)link1.size(); i++) {
-    at(Position{starting_heights_p1[i], i}).occupant = link1.at(i).getId();
-    pieces.push_back(std::move(link1.at(i)));
-  }
-
-  for (int i = 0; i < (int)link2.size(); i++) {
-    at(Position{starting_heights_p2[i], i}).occupant = link2.at(i).getId();
-    pieces.push_back(std::move(link2.at(i)));
+  for (auto &link : links) {
+    int col = link.getId().index();
+    int row = fromHomeEdge(link.getOwner(), starting_rows[col]);
+    squareAt(Position{row, col}).occupant = link.getId();
+    pieces.push_back(std::move(link));
   }
 }
 
-bool Board::inBoundsLeftRight(Position &position) const {
-  return position.col >= 0 && width > position.col;
+bool Board::contains(Position position) const {
+  return position.row >= 0 && position.row < height && position.col >= 0 &&
+         position.col < width;
 }
 
-Square &Board::at(Position position) {
+Square &Board::squareAt(Position position) {
   return squares.at(position.row).at(position.col);
 }
 
@@ -82,25 +81,41 @@ const Piece &Board::getPiece(PieceId pieceId) const {
   throw std::out_of_range{"invalid piece id"};
 }
 
+std::optional<PlayerId> Board::edgeOwner(Position offBoard) const {
+  if (offBoard.col < 0 || offBoard.col >= width)
+    return std::nullopt; // the sides belong to no one
+  int edgeRow = offBoard.row < 0 ? 0 : height - 1;
+  for (int p = 1; p <= PLAYER_COUNT; ++p) {
+    if (fromHomeEdge(PlayerId{p}, 0) == edgeRow)
+      return PlayerId{p};
+  }
+  return std::nullopt;
+}
+
+void Board::placeEffect(Position position,
+                        std::unique_ptr<SquareEffect> effect) {
+  squareAt(position).effect = std::move(effect);
+}
+
 PieceType Board::removeFromBoard(PieceId pieceId, PlayerId recipient) {
   auto pos = findPiece(pieceId);
   if (!pos.has_value()) {
     throw std::logic_error{"removing a link that isn't on the board"};
   }
   auto &piece = getPiece(pieceId);
-  at(pos.value()).occupant.reset();
+  squareAt(pos.value()).occupant.reset();
   piece.revealTo(recipient);
   return piece.getType();
 }
 
 void Board::relocate(PieceId pieceId, Position to) {
   auto from = findPiece(pieceId);
-  if (!from.has_value() || at(to).occupant.has_value()) {
+  if (!from.has_value() || squareAt(to).occupant.has_value()) {
     throw std::logic_error{
         "relocating to an occupied square or from off the board"};
   }
-  at(from.value()).occupant.reset();
-  at(to).occupant = pieceId;
+  squareAt(from.value()).occupant.reset();
+  squareAt(to).occupant = pieceId;
 }
 
 void Board::swapPositions(PieceId a, PieceId b) {
@@ -109,6 +124,6 @@ void Board::swapPositions(PieceId a, PieceId b) {
   if (!posA.has_value() || !posB.has_value()) {
     throw std::logic_error{"swapping a link that isn't on the board"};
   }
-  at(*posA).occupant = b;
-  at(*posB).occupant = a;
+  squareAt(*posA).occupant = b;
+  squareAt(*posB).occupant = a;
 }

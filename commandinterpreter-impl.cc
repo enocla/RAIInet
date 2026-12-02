@@ -1,33 +1,26 @@
 module commandinterpreter;
 import <fstream>;
 import <stdexcept>;
-import <sstream>;
+import <optional>;
 import piece;
+import board;
+import observer;
 
-CommandInterpreter::CommandInterpreter(Game &game) : game{game} {}
+CommandInterpreter::CommandInterpreter(Game &game) : game{game} {
+  setUpCommands();
+}
 
 void CommandInterpreter::run(std::istream &in) {
   for (std::string line; !quit && !game.isOver() && std::getline(in, line);) {
     try {
-      Command command = parse(line);
-      if (command.type == CommandType::Quit) {
-        quit = true;
-      } else if (command.type == CommandType::Sequence) {
-        std::ifstream file{command.filename};
-        if (!file)
-          throw std::invalid_argument{"can't open " + command.filename};
-        run(file);
-      } else if (command.type == CommandType::Board) {
-        game.notifyObservers();
-      } else if (command.type == CommandType::Abilities) {
-        game.notifyObservers(Event::ShowAbilities);
-      } else if (command.type == CommandType::Move) {
-        if (!game.move(command.piece, command.direction))
-          throw std::invalid_argument{"illegal move"};
-      } else if (command.type == CommandType::Ability) {
-        if (!game.useAbility(command.abilityId, command.target))
-          throw std::invalid_argument{"can't use that ability"};
-      }
+      std::istringstream iss{line};
+      std::string name;
+      if (!(iss >> name))
+        throw std::invalid_argument{"missing command"};
+      auto command = commands.find(name);
+      if (command == commands.end())
+        throw std::invalid_argument{"unknown command: " + name};
+      command->second(iss);
     } catch (std::invalid_argument &e) {
       std::cerr << e.what() << '\n';
     }
@@ -46,11 +39,8 @@ std::string nextWord(std::istringstream &iss, const std::string &what) {
 // invalid argument
 PieceId linkFromWord(const std::string &word) {
   if (word.size() == 1) {
-    char c = word[0];
-    if (c >= 'a' && c < 'a' + LINKS_PER_PLAYER)
-      return PieceId{c - 'a'};
-    if (c >= 'A' && c < 'A' + LINKS_PER_PLAYER)
-      return PieceId{LINKS_PER_PLAYER + (c - 'A')};
+    if (auto id = PieceId::fromSymbol(word[0]))
+      return *id;
   }
   throw std::invalid_argument{"no such link: " + word};
 }
@@ -101,44 +91,58 @@ void rejectExtra(std::istringstream &iss) {
     throw std::invalid_argument{"unexpected '" + extra + "'"};
 }
 
-Command CommandInterpreter::parse(std::string line) {
-  Command command{};
-  std::istringstream iss{line};
-  std::string word = nextWord(iss, "command");
-
-  if (word == "move") { // move <link> <dir> [<dir>], e.g. "move a up right"
-    command.type = CommandType::Move;
-    command.piece = linkFromWord(nextWord(iss, "link"));
-    command.direction = directionFromWord(nextWord(iss, "direction"));
+void CommandInterpreter::setUpCommands() {
+  // move <link> <dir> [<dir>], e.g. "move a up right"
+  commands["move"] = [this](std::istringstream &iss) {
+    PieceId piece = linkFromWord(nextWord(iss, "link"));
+    Direction direction = directionFromWord(nextWord(iss, "direction"));
     std::string second;
     if (iss >> second)
-      command.direction = combine(command.direction, directionFromWord(second));
-  } else if (word == "abilities") {
-    command.type = CommandType::Abilities;
-  } else if (word ==
-             "ability") { // ability <N> <link> | ability <N> <row> <col>
-    command.type = CommandType::Ability;
-    command.abilityId = toInt(nextWord(iss, "ability number"));
+      direction = combine(direction, directionFromWord(second));
+    rejectExtra(iss);
+    game.move(piece, direction);
+  };
+
+  commands["abilities"] = [this](std::istringstream &iss) {
+    rejectExtra(iss);
+    game.notifyObservers(Event::ShowAbilities);
+  };
+
+  // ability <N> <link> | ability <N> <row> <col>
+  commands["ability"] = [this](std::istringstream &iss) {
+    int abilityId = toInt(nextWord(iss, "ability number"));
     std::string second = nextWord(iss, "target");
+    Target target;
     if (second.size() == 1 && !(second[0] >= '0' && second[0] <= '9')) {
       // a link
-      command.target = Target{linkFromWord(second)};
+      target = Target{linkFromWord(second)};
     } else {
       // a square
       int row = toInt(second);
       int col = toInt(nextWord(iss, "column"));
-      command.target = Target{Position{row, col}};
+      target = Target{Position{row, col}};
     }
-  } else if (word == "board") {
-    command.type = CommandType::Board;
-  } else if (word == "sequence") { // sequence <file>
-    command.type = CommandType::Sequence;
-    command.filename = nextWord(iss, "filename");
-  } else if (word == "quit") {
-    command.type = CommandType::Quit;
-  } else {
-    throw std::invalid_argument{"unknown command: " + word};
-  }
-  rejectExtra(iss);
-  return command;
+    rejectExtra(iss);
+    game.useAbility(abilityId, target);
+  };
+
+  commands["board"] = [this](std::istringstream &iss) {
+    rejectExtra(iss);
+    game.notifyObservers();
+  };
+
+  // sequence <file>
+  commands["sequence"] = [this](std::istringstream &iss) {
+    std::string filename = nextWord(iss, "filename");
+    rejectExtra(iss);
+    std::ifstream file{filename};
+    if (!file)
+      throw std::invalid_argument{"can't open " + filename};
+    run(file);
+  };
+
+  commands["quit"] = [this](std::istringstream &iss) {
+    rejectExtra(iss);
+    quit = true;
+  };
 }

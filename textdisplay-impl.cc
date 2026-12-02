@@ -19,26 +19,15 @@ void TextDisplay::printPlayer(PlayerId player, PlayerId viewer) const {
 void TextDisplay::printBoard() const {
   std::cout << BOARD_BORDER << '\n';
   // display board
-  for (int row = 0; row < game.board.height; ++row) {
-    for (int col = 0; col < game.board.width; ++col) {
+  const Board &board = game.getBoard();
+  for (int row = 0; row < Board::height; ++row) {
+    for (int col = 0; col < Board::width; ++col) {
       // get square, check occupant, check square effect
-      const Square &square = game.board.at(Position{row, col});
+      const Square &square = board.at(Position{row, col});
       if (square.occupant) {
-        const Piece &piece = game.board.getPiece(*square.occupant);
-        std::cout << piece.symbol();
+        std::cout << square.occupant->symbol();
       } else if (square.effect) {
-        DisplayEffectInfo info = square.effect->getDisplayInfo();
-        switch (info.kind) {
-        case DisplayEffectKind::ServerPort:
-          std::cout << 'S';
-          break;
-        case DisplayEffectKind::Firewall:
-          std::cout << (info.owner == PlayerId{1} ? 'm' : 'w');
-          break;
-        case DisplayEffectKind::Blockade:
-          std::cout << '_'; // decided to use underscore fn (can change later)
-          break;
-        }
+        std::cout << effectSymbol(square.effect->getDisplayInfo());
       } else {
         std::cout << '.';
       }
@@ -53,15 +42,16 @@ TextDisplay::TextDisplay(const Game &game, std::optional<PlayerId> viewpoint)
 
 void TextDisplay::render() {
   // viewer is current player if viewpoint is empty
-  PlayerId viewer = viewpoint ? *viewpoint : game.currentPlayer;
+  PlayerId viewer = currentViewer();
+  // player 1 above the board, everyone else below
   printPlayer(PlayerId{1}, viewer);
   printBoard();
-  printPlayer(PlayerId{2}, viewer);
+  for (int p = 2; p <= PLAYER_COUNT; ++p)
+    printPlayer(PlayerId{p}, viewer);
 }
 
 // list the viewer's cards with their numbers and used/unused
 void TextDisplay::showAbilities() {
-  PlayerId viewer = viewpoint ? *viewpoint : game.currentPlayer;
-  for (const auto &line : abilityLines(viewer))
+  for (const auto &line : abilityLines(currentViewer()))
     std::cout << line << '\n';
 }

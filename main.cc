@@ -26,10 +26,12 @@ int main(int argc, char *argv[]) {
       displays.push_back(std::make_unique<GraphicsDisplay>(game));
       game.attach(&*displays.at(0));
     } else if (options.graphics == GraphicsOptions::Duel) {
-      displays.push_back(std::make_unique<GraphicsDisplay>(game, PlayerId{1}));
-      game.attach(&*displays.at(0));
-      displays.push_back(std::make_unique<GraphicsDisplay>(game, PlayerId{2}));
-      game.attach(&*displays.at(1));
+      // one window per player, from their point of view
+      for (int p = 1; p <= PLAYER_COUNT; ++p) {
+        displays.push_back(
+            std::make_unique<GraphicsDisplay>(game, PlayerId{p}));
+        game.attach(&*displays.back());
+      }
     }
 
     CommandInterpreter interpreter{game};
@@ -37,8 +39,8 @@ int main(int argc, char *argv[]) {
     game.notifyObservers();
     interpreter.run(std::cin);
 
-    if (game.winner)
-      std::cout << "Player " << game.winner->value << " wins!\n";
+    if (game.getWinner())
+      std::cout << "Player " << game.getWinner()->value << " wins!\n";
   } catch (std::invalid_argument &e) {
     std::cerr << "error: " << e.what() << '\n';
     return 1;

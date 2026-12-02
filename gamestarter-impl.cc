@@ -4,7 +4,8 @@ import <random>;
 import <algorithm>;
 import <stdexcept>;
 import <chrono>;
-import ability;
+import <optional>;
+import abilityfactory;
 
 const std::vector<std::string> allLinks = {"D1", "D2", "D3", "D4",
                                            "V1", "V2", "V3", "V4"};
@@ -17,9 +18,9 @@ std::vector<Piece> makeLinks(PlayerId owner,
     throw std::invalid_argument{"links must be D1-D4 and V1-V4"};
 
   std::vector<Piece> links;
-  for (int i = 0; i < 8; i++) {
+  for (int i = 0; i < LINKS_PER_PLAYER; i++) {
     auto type = tokens[i][0] == 'V' ? PieceType::Virus : PieceType::Data;
-    links.emplace_back(PieceId{(owner.value - 1) * 8 + i}, owner, type,
+    links.emplace_back(PieceId::of(owner, i), owner, type,
                        (int)(tokens[i][1] - '0'));
   }
   return links;
@@ -44,8 +45,21 @@ std::vector<Piece> randomPlacement(PlayerId owner) {
   return makeLinks(owner, tokens);
 }
 
+// the player number p in a flag like "-link<p>", no value if it isn't one
+std::optional<int> playerFlag(const std::string &flag,
+                              const std::string &prefix) {
+  if (flag.size() != prefix.size() + 1 || !flag.starts_with(prefix))
+    return std::nullopt;
+  int p = flag.back() - '0';
+  if (p < 1 || p > PLAYER_COUNT)
+    return std::nullopt;
+  return p;
+}
+
 StartOptions parseArgs(int argc, char *argv[]) {
-  std::string link1, link2, ability1 = "LFDSP", ability2 = "LFDSP";
+  // player p's at index p - 1, empty link file means random
+  std::vector<std::string> linkFiles(PLAYER_COUNT);
+  std::vector<std::string> abilityOrders(PLAYER_COUNT, "LFDSP");
   StartOptions options;
 
   for (int i = 1; i < argc; i++) {
@@ -64,25 +78,21 @@ StartOptions parseArgs(int argc, char *argv[]) {
       throw std::invalid_argument{flag + " was passed without argument"};
 
     std::string value = argv[++i];
-    if (flag == "-link1")
-      link1 = value;
-    else if (flag == "-link2")
-      link2 = value;
-    else if (flag == "-ability1")
-      ability1 = value;
-    else if (flag == "-ability2")
-      ability2 = value;
+    if (auto p = playerFlag(flag, "-link"))
+      linkFiles.at(*p - 1) = value;
+    else if (auto p = playerFlag(flag, "-ability"))
+      abilityOrders.at(*p - 1) = value;
     else
       throw std::invalid_argument{"unknown option " + flag};
   }
 
   auto &g = options.game;
-  g.links1 = link1.empty() ? randomPlacement(PlayerId{1})
-                           : readPlacement(link1, PlayerId{1});
-  g.links2 = link2.empty() ? randomPlacement(PlayerId{2})
-                           : readPlacement(link2, PlayerId{2});
-
-  g.abilities.push_back(makeAbilities(ability1, PlayerId{1}));
-  g.abilities.push_back(makeAbilities(ability2, PlayerId{2}));
+  for (int p = 1; p <= PLAYER_COUNT; ++p) {
+    const std::string &file = linkFiles.at(p - 1);
+    for (auto &link : file.empty() ? randomPlacement(PlayerId{p})
+                                   : readPlacement(file, PlayerId{p}))
+      g.links.push_back(std::move(link));
+    g.abilities.push_back(makeAbilities(abilityOrders.at(p - 1), PlayerId{p}));
+  }
   return options;
 }
