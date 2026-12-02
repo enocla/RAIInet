@@ -32,7 +32,8 @@ export class GraphicsDisplay : public View {
   static const int WINDOW_WIDTH = BOARD_WIDTH_PX + PANEL_WIDTH_PX;
   static const int WINDOW_HEIGHT = 2 * BOARD_Y_START + BOARD_HEIGHT_PX;
 
-  Xwindow w{WINDOW_WIDTH, WINDOW_HEIGHT};
+  // made in the constructor, player 2's window opens to the right of player 1's
+  Xwindow w;
 
   static const int LINK_INSET_PX = CELL_SIZE_PX / 8;
 

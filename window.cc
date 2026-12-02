@@ -11,12 +11,15 @@ export class Xwindow {
   GC gc;
   unsigned long colours[11]; // one per colour in the enum below
 
+  // do not copy
+  Xwindow(const Xwindow &);
+  Xwindow &operator=(const Xwindow &);
+
 public:
-  Xwindow(int width = 800,
-          int height = 1200); // Constructor; displays the window.
-  ~Xwindow();                 // Destructor; destroys the window.
-  Xwindow(const Xwindow &) = delete;
-  Xwindow &operator=(const Xwindow &) = delete;
+  // x and y are where the window opens on the screen
+  Xwindow(int width = 800, int height = 1200, int x = 10,
+          int y = 10); // Constructor; displays the window.
+  ~Xwindow();          // Destructor; destroys the window.
 
   // Available colours.
   enum {

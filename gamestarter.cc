@@ -5,10 +5,15 @@ import <vector>;
 import piece;
 import player;
 import game;
+export enum class GraphicsOptions {
+  None,
+  OneDisplay, // -graphics
+  Duel        // -graphicstwo
+};
 
 export struct StartOptions {
   GameSetup game;
-  bool graphics = false;
+  GraphicsOptions graphics = GraphicsOptions::None;
 };
 
 export std::vector<Piece> readPlacement(const std::string &filename,

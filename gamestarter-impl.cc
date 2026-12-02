@@ -51,7 +51,12 @@ StartOptions parseArgs(int argc, char *argv[]) {
   for (int i = 1; i < argc; i++) {
     std::string flag = argv[i];
     if (flag == "-graphics") {
-      options.graphics = true;
+      options.graphics = GraphicsOptions::OneDisplay;
+      continue;
+    }
+
+    if (flag == "-graphicstwo") {
+      options.graphics = GraphicsOptions::Duel;
       continue;
     }
 

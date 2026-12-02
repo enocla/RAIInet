@@ -9,7 +9,7 @@ import <string>;
 
 using namespace std;
 
-Xwindow::Xwindow(int width, int height) {
+Xwindow::Xwindow(int width, int height, int x, int y) {
 
   d = XOpenDisplay(NULL);
   if (d == NULL) {
@@ -17,7 +17,7 @@ Xwindow::Xwindow(int width, int height) {
     exit(1);
   }
   s = DefaultScreen(d);
-  w = XCreateSimpleWindow(d, RootWindow(d, s), 10, 10, width, height, 1,
+  w = XCreateSimpleWindow(d, RootWindow(d, s), x, y, width, height, 1,
                           BlackPixel(d, s), WhitePixel(d, s));
   XSelectInput(d, w, ExposureMask | KeyPressMask);
   XMapRaised(d, w);
@@ -61,6 +61,8 @@ Xwindow::Xwindow(int width, int height) {
   // Make window non-resizeable.
   XSizeHints hints;
   hints.flags = (USPosition | PSize | PMinSize | PMaxSize);
+  hints.x = x; // USPosition says to use these, they were never set before
+  hints.y = y;
   hints.height = hints.base_height = hints.min_height = hints.max_height =
       height;
   hints.width = hints.base_width = hints.min_width = hints.max_width = width;

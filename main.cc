@@ -2,25 +2,34 @@ import <iostream>;
 import <stdexcept>;
 import <utility>;
 import <memory>;
+import <vector>;
 
 import game;
 import gamestarter;
 import textdisplay;
 import commandinterpreter;
 import graphics;
+import ids;
 
 int main(int argc, char *argv[]) {
   try {
     StartOptions options = parseArgs(argc, argv);
 
     Game game{std::move(options.game)};
+
     TextDisplay text{game};
     game.attach(&text);
 
-    std::unique_ptr<GraphicsDisplay> graphics;
-    if (options.graphics) {
-      graphics = std::make_unique<GraphicsDisplay>(game);
-      game.attach(graphics.get());
+    std::vector<std::unique_ptr<GraphicsDisplay>> displays;
+
+    if (options.graphics == GraphicsOptions::OneDisplay) {
+      displays.push_back(std::make_unique<GraphicsDisplay>(game));
+      game.attach(&*displays.at(0));
+    } else if (options.graphics == GraphicsOptions::Duel) {
+      displays.push_back(std::make_unique<GraphicsDisplay>(game, PlayerId{1}));
+      game.attach(&*displays.at(0));
+      displays.push_back(std::make_unique<GraphicsDisplay>(game, PlayerId{2}));
+      game.attach(&*displays.at(1));
     }
 
     CommandInterpreter interpreter{game};

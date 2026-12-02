@@ -13,6 +13,8 @@ using namespace std;
 GraphicsDisplay::GraphicsDisplay(const Game &game,
                                  std::optional<PlayerId> viewpoint)
     : View{game, viewpoint},
+      w{WINDOW_WIDTH, WINDOW_HEIGHT,
+        viewpoint == PlayerId{2} ? 2 * 10 + WINDOW_WIDTH : 10, 10},
       drawn{Board::height,
             std::vector<Cell>(Board::width, Cell{'\0', -1, std::nullopt})} {}
 
@@ -36,6 +38,11 @@ void GraphicsDisplay::render() {
                                  "'s abilities:"};
   for (const auto &line : abilityLines(viewer))
     panel.push_back(line);
+
+  panel.push_back("");
+
+  panel.push_back("Player " + std::to_string(game.currentPlayer.value) + "'s" +
+                  " turn");
   drawLines(panel, BOARD_WIDTH_PX, 0, PANEL_WIDTH_PX, WINDOW_HEIGHT);
   w.fillRectangle(BOARD_WIDTH_PX, 0, 1, WINDOW_HEIGHT, Xwindow::Black);
 }
