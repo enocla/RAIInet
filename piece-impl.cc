@@ -28,7 +28,7 @@ int sign(int v) {
 Move Move::unit() const { return Move{sign(dy), sign(dx)}; }
 
 Piece::Piece(PieceId id, PlayerId owner, PieceType type, int strength)
-    : id{id}, owner{owner}, type{type}, strength{strength} {
+    : id{id}, owner{owner}, type{type}, strength{strength}, visibleTo{owner} {
   moveset.insert(Move{Direction::Up});
   moveset.insert(Move{Direction::Down});
   moveset.insert(Move{Direction::Left});
@@ -61,13 +61,7 @@ void Piece::polarize() {
 char Piece::symbol() const { return id.symbol(); }
 
 bool Piece::isVisibleTo(PlayerId player) const {
-  // return true if player is owner or has entry in map and false otherwise
-  if (player == owner)
-    return true;
-  auto it = visibility.find(player);
-  if (it == visibility.end())
-    return false;
-  return it->second;
+  return visibleTo.contains(player);
 }
 
-void Piece::revealTo(PlayerId player) { visibility[player] = true; }
+void Piece::revealTo(PlayerId player) { visibleTo.insert(player); }

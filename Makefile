@@ -17,8 +17,10 @@ ARGS =
 
 # =============================================================================
 
-# COMP = g++-15.2.0
-COMP = g++
+# use 15.2 on marmoset
+COMP = g++-15.2.0
+
+# COMP = g++
 COMPFLAGS = -fno-elide-constructors -Wall -std=c++20 -fmodules-ts -lX11
 MODULEDIR = gcm.cache
 

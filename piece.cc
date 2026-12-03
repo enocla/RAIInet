@@ -2,7 +2,6 @@ export module piece;
 
 import <compare>;
 import <set>;
-import <map>;
 import <optional>;
 export import ids;
 
@@ -36,7 +35,7 @@ export class Piece {
   PieceType type;
   int strength;
   std::set<Move> moveset;
-  std::map<PlayerId, bool> visibility;
+  std::set<PlayerId> visibleTo; // starts with just the owner
 
 public:
   Piece(PieceId id, PlayerId owner, PieceType type, int strength);
