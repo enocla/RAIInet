@@ -145,14 +145,16 @@ void Game::checkWin() {
       return;
     }
   }
-  auto pred = [](const Player &p) { return p.getDownloadedViruses() < 4; };
-
-  auto it = std::ranges::find_if(players, pred);
-
-  if (it != players.end() && std::ranges::find_if(std::next(it), players.end(),
-                                                  pred) == players.end()) {
-    winner = it->getId();
+  int standing = 0;
+  PlayerId last{1};
+  for (auto &p : players) {
+    if (p.getDownloadedViruses() < 4) {
+      ++standing;
+      last = p.getId();
+    }
   }
+  if (standing == 1)
+    winner = last;
 }
 
 bool Game::isOver() const { return winner.has_value(); }
