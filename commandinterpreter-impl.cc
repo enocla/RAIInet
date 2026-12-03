@@ -20,7 +20,7 @@ void CommandInterpreter::run(std::istream &in) {
       auto command = commands.find(name);
       if (command == commands.end())
         throw std::invalid_argument{"unknown command: " + name};
-      command->second(iss);
+      (this->*command->second)(iss);
     } catch (std::invalid_argument &e) {
       std::cerr << e.what() << '\n';
     }
@@ -73,7 +73,6 @@ Direction combine(Direction a, Direction b) {
                                        : Direction::DownRight;
 }
 
-// Word->integer conversion ("3" -> 3)
 int toInt(const std::string &word) {
   std::istringstream num{word};
   int n;
@@ -92,57 +91,64 @@ void rejectExtra(std::istringstream &iss) {
 }
 
 void CommandInterpreter::setUpCommands() {
-  // move <link> <dir> [<dir>], e.g. "move a up right"
-  commands["move"] = [this](std::istringstream &iss) {
-    PieceId piece = linkFromWord(nextWord(iss, "link"));
-    Direction direction = directionFromWord(nextWord(iss, "direction"));
-    std::string second;
-    if (iss >> second)
-      direction = combine(direction, directionFromWord(second));
-    rejectExtra(iss);
-    game.move(piece, direction);
-  };
+  commands["move"] = &CommandInterpreter::move;
+  commands["abilities"] = &CommandInterpreter::abilities;
+  commands["ability"] = &CommandInterpreter::ability;
+  commands["board"] = &CommandInterpreter::board;
+  commands["sequence"] = &CommandInterpreter::sequence;
+  commands["quit"] = &CommandInterpreter::quitCommand;
+}
 
-  commands["abilities"] = [this](std::istringstream &iss) {
-    rejectExtra(iss);
-    game.notifyObservers(Event::ShowAbilities);
-  };
+// move <link> <dir> [<dir>], e.g. "move a up right"
+void CommandInterpreter::move(std::istringstream &iss) {
+  PieceId piece = linkFromWord(nextWord(iss, "link"));
+  Direction direction = directionFromWord(nextWord(iss, "direction"));
+  std::string second;
+  if (iss >> second)
+    direction = combine(direction, directionFromWord(second));
+  rejectExtra(iss);
+  game.move(piece, direction);
+}
 
-  // ability <N> <link> | ability <N> <row> <col>
-  commands["ability"] = [this](std::istringstream &iss) {
-    int abilityId = toInt(nextWord(iss, "ability number"));
-    std::string second = nextWord(iss, "target");
-    Target target;
-    if (second.size() == 1 && !(second[0] >= '0' && second[0] <= '9')) {
-      // a link
-      target = Target{linkFromWord(second)};
-    } else {
-      // a square
-      int row = toInt(second);
-      int col = toInt(nextWord(iss, "column"));
-      target = Target{Position{row, col}};
-    }
-    rejectExtra(iss);
-    game.useAbility(abilityId, target);
-  };
+void CommandInterpreter::abilities(std::istringstream &iss) {
+  rejectExtra(iss);
+  game.notifyObservers(Event::ShowAbilities);
+}
 
-  commands["board"] = [this](std::istringstream &iss) {
-    rejectExtra(iss);
-    game.notifyObservers();
-  };
+// ability <N> <link> | ability <N> <row> <col>
+void CommandInterpreter::ability(std::istringstream &iss) {
+  int abilityId = toInt(nextWord(iss, "ability number"));
+  std::string second = nextWord(iss, "target");
+  Target target;
+  if (second.size() == 1 && !(second[0] >= '0' && second[0] <= '9')) {
+    // a link
+    target = Target{linkFromWord(second)};
+  } else {
+    // a square
+    int row = toInt(second);
+    int col = toInt(nextWord(iss, "column"));
+    target = Target{Position{row, col}};
+  }
+  rejectExtra(iss);
+  game.useAbility(abilityId, target);
+}
 
-  // sequence <file>
-  commands["sequence"] = [this](std::istringstream &iss) {
-    std::string filename = nextWord(iss, "filename");
-    rejectExtra(iss);
-    std::ifstream file{filename};
-    if (!file)
-      throw std::invalid_argument{"can't open " + filename};
-    run(file);
-  };
+void CommandInterpreter::board(std::istringstream &iss) {
+  rejectExtra(iss);
+  game.notifyObservers();
+}
 
-  commands["quit"] = [this](std::istringstream &iss) {
-    rejectExtra(iss);
-    quit = true;
-  };
+// sequence <file>
+void CommandInterpreter::sequence(std::istringstream &iss) {
+  std::string filename = nextWord(iss, "filename");
+  rejectExtra(iss);
+  std::ifstream file{filename};
+  if (!file)
+    throw std::invalid_argument{"can't open " + filename};
+  run(file);
+}
+
+void CommandInterpreter::quitCommand(std::istringstream &iss) {
+  rejectExtra(iss);
+  quit = true;
 }

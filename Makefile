@@ -11,7 +11,7 @@ TARGET = raiinet
 SRC = observer.cc observer-impl.cc ids.cc piece.cc piece-impl.cc player.cc player-impl.cc target.cc squareeffect.cc firewall.cc firewall-impl.cc serverport.cc serverport-impl.cc blockade.cc blockade-impl.cc square.cc board.cc board-impl.cc ability.cc ability-impl.cc linkboost.cc firewallability.cc downloadability.cc polarizeability.cc scanability.cc blockadeability.cc diagonalability.cc swapability.cc abilityfactory.cc abilityfactory-impl.cc game.cc game-impl.cc gamestarter.cc gamestarter-impl.cc commandinterpreter.cc commandinterpreter-impl.cc view.cc view-impl.cc textdisplay.cc textdisplay-impl.cc window.cc window-impl.cc graphics.cc graphics-impl.cc main.cc
 
 # Dependencies / Modules
-MODULES = compare iostream vector algorithm sstream string variant random chrono stdexcept set map memory optional fstream utility cstdlib functional
+MODULES = compare iostream vector algorithm sstream string variant random chrono stdexcept set map memory optional fstream utility cstdlib
 
 ARGS =
 
