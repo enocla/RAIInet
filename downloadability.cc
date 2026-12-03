@@ -20,5 +20,5 @@ void DownloadAbility::apply(Board &board, Player &user, const Target &target) {
   // target must be owned by opponent
   const Piece &link = opponentLink(board, target);
   // take it off the board and count it as user's download
-  user.recordDownload(board.removeFromBoard(link.getId(), user.getId()));
+  board.download(link.getId(), user);
 }

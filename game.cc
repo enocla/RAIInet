@@ -54,7 +54,6 @@ public:
 
 private:
   Player &player(PlayerId);
-  void download(PieceId pieceId, PlayerId recipient);
 
   bool handleBattle(Piece &opponent, Piece &challenger);
   void enter(Piece &piece, Position next);

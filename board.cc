@@ -4,6 +4,7 @@ import <vector>;
 import <memory>;
 import <optional>;
 import piece;
+import player;
 import square;
 import squareeffect;
 export import target;
@@ -26,8 +27,9 @@ public:
   std::optional<PlayerId> edgeOwner(Position offBoard) const;
 
   void placeEffect(Position position, std::unique_ptr<SquareEffect> effect);
-  // only way to take a link off the board, returns its type
-  PieceType removeFromBoard(PieceId pieceId, PlayerId recipient);
+  // the only way a link leaves the board, reveals it to recipient and counts
+  // it as their download
+  void download(PieceId pieceId, Player &recipient);
   void relocate(PieceId pieceId, Position to);
   // swaps the squares of two links that are both on the board
   void swapPositions(PieceId a, PieceId b);

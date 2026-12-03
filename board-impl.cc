@@ -97,15 +97,15 @@ void Board::placeEffect(Position position,
   squareAt(position).effect = std::move(effect);
 }
 
-PieceType Board::removeFromBoard(PieceId pieceId, PlayerId recipient) {
+void Board::download(PieceId pieceId, Player &recipient) {
   auto pos = findPiece(pieceId);
   if (!pos.has_value()) {
-    throw std::logic_error{"removing a link that isn't on the board"};
+    throw std::logic_error{"downloading a link that isn't on the board"};
   }
   auto &piece = getPiece(pieceId);
   squareAt(pos.value()).occupant.reset();
-  piece.revealTo(recipient);
-  return piece.getType();
+  piece.revealTo(recipient.getId());
+  recipient.recordDownload(piece.getType());
 }
 
 void Board::relocate(PieceId pieceId, Position to) {

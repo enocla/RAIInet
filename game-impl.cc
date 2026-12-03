@@ -32,21 +32,17 @@ int Game::abilitiesLeft(PlayerId id) const {
   return left;
 }
 
-void Game::download(PieceId pieceId, PlayerId recipient) {
-  player(recipient).recordDownload(board.removeFromBoard(pieceId, recipient));
-}
-
 bool Game::handleBattle(Piece &opponent, Piece &challenger) {
   opponent.revealTo(challenger.getOwner());
   challenger.revealTo(opponent.getOwner());
 
   if (opponent.getStrength() > challenger.getStrength()) {
     // Opponent wins
-    download(challenger.getId(), opponent.getOwner());
+    board.download(challenger.getId(), player(opponent.getOwner()));
     return false;
   } else {
     // You win (you're stronger or tie)
-    download(opponent.getId(), challenger.getOwner());
+    board.download(opponent.getId(), player(challenger.getOwner()));
     return true;
   }
 }
@@ -77,7 +73,7 @@ void Game::move(PieceId pieceId, Direction dir) {
     auto edge = board.edgeOwner(next);
     if (!edge.has_value() || edge == piece.getOwner())
       throw std::invalid_argument{link + " can't move off that edge"};
-    download(piece.getId(), piece.getOwner());
+    board.download(piece.getId(), player(piece.getOwner()));
     endTurn();
     return;
   }
@@ -120,7 +116,7 @@ void Game::enter(Piece &piece, Position next) {
   if (nextsquare.effect) {
     if (auto enterResult = nextsquare.effect->onEnter(piece);
         enterResult.has_value()) {
-      download(piece.getId(), enterResult.value());
+      board.download(piece.getId(), player(enterResult.value()));
       return; // Nothing can happen after if something is downloaded
     }
   }
