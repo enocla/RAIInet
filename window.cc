@@ -1,3 +1,4 @@
+// taken from 1269 graphicsdemo
 module;
 #include <X11/Xlib.h>
 export module xwindow;
